@@ -4,6 +4,7 @@
 #include QMK_KEYBOARD_H
 #include "my_config.h"
 #include "my_effect.h"
+#include "my_pointing.h"
 #include "os_detection.h"
 #include "my_keycode.h"
 
@@ -101,6 +102,7 @@ void keyboard_post_init_user(void)
     setPinOutput(LED_PIN_A7);
     setPinOutput(LED_PIN_B0);
     my_effect_init();
+    my_pointing_init();
 }
 
 void matrix_scan_user(void)
@@ -146,6 +148,11 @@ void housekeeping_task_user(void)
         }
         my_effect_update_effects_for_pin(pin, mode, ind_on);
     }
+}
+
+report_mouse_t pointing_device_task_user(report_mouse_t mouse_report)
+{
+    return my_pointing_device_task(mouse_report);
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t* record)

@@ -1,6 +1,9 @@
 VIA_ENABLE = yes
 OS_DETECTION_ENABLE = yes
+POINTING_DEVICE_ENABLE = yes
+POINTING_DEVICE_DRIVER = pmw3360
 # BACKLIGHT_ENABLE = yes
 SRC += my_config.c
 SRC += my_keycode.c
 SRC += my_effect.c
+SRC += my_pointing.c

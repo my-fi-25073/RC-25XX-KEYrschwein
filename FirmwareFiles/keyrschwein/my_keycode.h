@@ -85,6 +85,9 @@ enum my_keycodes
     VC_UFDA, // visual studio code unfold all
     VC_FLDR, // visual studio code fold recursive
     VC_UFDR, // visual studio code unfold recursive
+
+    DRG_SCR, // hold scroll mode
+    TOG_SCR, // toggle scroll mode
 };
 
 // 핸들러 진입점: 처리했다면 false 반환(상위 처리 중단), 미처리면 true 반환

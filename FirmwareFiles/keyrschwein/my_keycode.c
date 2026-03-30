@@ -1,5 +1,7 @@
 #include "my_keycode.h"
 
+#include "my_pointing.h"
+
 static inline void press_and_release(uint16_t mod)
 {
     register_code(mod);
@@ -227,5 +229,5 @@ bool process_my_custom_keycodes(uint16_t keycode, bool pressed, os_variant_t hos
     {
         return handler(pressed, host);
     }
-    return true;
+    return process_my_pointing_keycodes(keycode, pressed);
 }
