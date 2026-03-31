@@ -9,15 +9,11 @@ enum my_keymap_layers
     LAYER_LOWER,
     LAYER_RAISE,
     LAYER_POINTER,
-    LAYER_EXTRA,
-    LAYER_EXTRA2,
 };
 
 #define LOWER MO(LAYER_LOWER)
 #define RAISE MO(LAYER_RAISE)
 #define POINT MO(LAYER_POINTER)
-#define EXTRA1 MO(LAYER_EXTRA)
-#define EXTRA2 MO(LAYER_EXTRA2)
 
 #define _LO(x) LT(LAYER_LOWER, x)
 #define _RA(x) LT(LAYER_RAISE, x)

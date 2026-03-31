@@ -172,6 +172,10 @@ bool my_config_get_sensor_invert_y(void) {
     return (g_my_config.sensor_flags & MY_CONFIG_SENSOR_INVERT_Y) != 0u;
 }
 
+bool my_config_get_wheel_natural_scroll(void) {
+    return (g_my_config.sensor_flags & MY_CONFIG_WHEEL_NATURAL_SCROLL) != 0u;
+}
+
 void my_config_set_sensor_invert_x(bool enabled) {
     my_config_t before = g_my_config;
     if (enabled) {
@@ -188,6 +192,16 @@ void my_config_set_sensor_invert_y(bool enabled) {
         g_my_config.sensor_flags |= MY_CONFIG_SENSOR_INVERT_Y;
     } else {
         g_my_config.sensor_flags &= (uint8_t)~MY_CONFIG_SENSOR_INVERT_Y;
+    }
+    my_config_mark_dirty_if_changed(&before);
+}
+
+void my_config_set_wheel_natural_scroll(bool enabled) {
+    my_config_t before = g_my_config;
+    if (enabled) {
+        g_my_config.sensor_flags |= MY_CONFIG_WHEEL_NATURAL_SCROLL;
+    } else {
+        g_my_config.sensor_flags &= (uint8_t)~MY_CONFIG_WHEEL_NATURAL_SCROLL;
     }
     my_config_mark_dirty_if_changed(&before);
 }
@@ -243,6 +257,9 @@ static void custom_config_get_value(uint8_t *data) {
         case id_custom_sensor_invert_y:
             value_data[0] = my_config_get_sensor_invert_y() ? 1u : 0u;
             break;
+        case id_custom_wheel_natural_scroll:
+            value_data[0] = my_config_get_wheel_natural_scroll() ? 1u : 0u;
+            break;
         default:
             break;
     }
@@ -297,6 +314,9 @@ static void custom_config_set_value(uint8_t *data) {
             break;
         case id_custom_sensor_invert_y:
             my_config_set_sensor_invert_y(value_data[0] != 0u);
+            break;
+        case id_custom_wheel_natural_scroll:
+            my_config_set_wheel_natural_scroll(value_data[0] != 0u);
             break;
         default:
             break;

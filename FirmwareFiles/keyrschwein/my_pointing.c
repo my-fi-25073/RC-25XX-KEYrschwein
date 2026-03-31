@@ -121,6 +121,12 @@ report_mouse_t my_pointing_device_task(report_mouse_t mouse_report)
             s_scroll_accumulated_v -= (float)mouse_report.v;
         }
 
+        if (my_config_get_wheel_natural_scroll())
+        {
+            mouse_report.h = (int16_t)-mouse_report.h;
+            mouse_report.v = (int16_t)-mouse_report.v;
+        }
+
         mouse_report.x = 0;
         mouse_report.y = 0;
     }

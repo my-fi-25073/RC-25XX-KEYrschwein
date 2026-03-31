@@ -530,6 +530,11 @@
                             "label": "Invert Y",
                             "type": "toggle",
                             "content": ["id_custom_sensor_invert_y", 0, 15]
+                        },
+                        {
+                            "label": "Natural Scroll",
+                            "type": "toggle",
+                            "content": ["id_custom_wheel_natural_scroll", 0, 16]
                         }
                     ]
                 }
