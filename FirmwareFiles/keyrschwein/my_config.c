@@ -66,15 +66,15 @@ static void my_config_apply_defaults(my_config_t *config) {
 
     config->version = MY_CONFIG_VERSION;
 
-    // keymap.c 기본 효과: A6: Edge+Invert(12), A7: Edge(4), B0: Hold+Invert(9)
+    // keymap.c 기본 효과: LED0: Edge+Invert(12), LED1: Edge(4), LED2: Hold+Invert(9)
     config->led_flags[0] = (uint8_t)(BIT(2) | BIT(3));
     config->led_flags[1] = (uint8_t)(BIT(2));
     config->led_flags[2] = (uint8_t)(BIT(0) | BIT(3));
 
-    // 인디케이터 기본: A6:none(effect only), A7:scroll, B0:caps
+    // 인디케이터 기본: LED0:none(effect only), LED1:caps, LED2:num
     config->indicator_source[0] = IND_NONE;
-    config->indicator_source[1] = IND_SCROLL;
-    config->indicator_source[2] = IND_CAPS;
+    config->indicator_source[1] = IND_CAPS;
+    config->indicator_source[2] = IND_NUM;
 
     for (uint8_t layer = 0; layer < MY_CONFIG_LAYER_COUNT; layer++) {
         config->layer_default_mode[layer] = 0u;
@@ -212,22 +212,22 @@ static void custom_config_get_value(uint8_t *data) {
     uint8_t *value_data = &(data[1]);
 
     switch (*value_id) {
-        case id_custom_led_flags_a6:
+        case id_custom_led_flags_0:
             value_data[0] = my_config_get_led_flags(0);
             break;
-        case id_custom_led_flags_a7:
+        case id_custom_led_flags_1:
             value_data[0] = my_config_get_led_flags(1);
             break;
-        case id_custom_led_flags_b0:
+        case id_custom_led_flags_2:
             value_data[0] = my_config_get_led_flags(2);
             break;
-        case id_custom_indicator_a6:
+        case id_custom_indicator_0:
             value_data[0] = my_config_get_indicator(0);
             break;
-        case id_custom_indicator_a7:
+        case id_custom_indicator_1:
             value_data[0] = my_config_get_indicator(1);
             break;
-        case id_custom_indicator_b0:
+        case id_custom_indicator_2:
             value_data[0] = my_config_get_indicator(2);
             break;
         case id_custom_layer_mode_0:
@@ -270,22 +270,22 @@ static void custom_config_set_value(uint8_t *data) {
     uint8_t *value_data = &(data[1]);
 
     switch (*value_id) {
-        case id_custom_led_flags_a6:
+        case id_custom_led_flags_0:
             my_config_set_led_flags(0, value_data[0]);
             break;
-        case id_custom_led_flags_a7:
+        case id_custom_led_flags_1:
             my_config_set_led_flags(1, value_data[0]);
             break;
-        case id_custom_led_flags_b0:
+        case id_custom_led_flags_2:
             my_config_set_led_flags(2, value_data[0]);
             break;
-        case id_custom_indicator_a6:
+        case id_custom_indicator_0:
             my_config_set_indicator(0, value_data[0]);
             break;
-        case id_custom_indicator_a7:
+        case id_custom_indicator_1:
             my_config_set_indicator(1, value_data[0]);
             break;
-        case id_custom_indicator_b0:
+        case id_custom_indicator_2:
             my_config_set_indicator(2, value_data[0]);
             break;
         case id_custom_layer_mode_0:

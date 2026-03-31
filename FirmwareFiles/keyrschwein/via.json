@@ -326,9 +326,9 @@
                     "label": "LED Effects",
                     "content": [
                         {
-                            "label": "Esc LED Effect",
+                            "label": "LED 0 Effect",
                             "type": "dropdown",
-                            "content": ["id_custom_led_flags_a6", 0, 1],
+                            "content": ["id_custom_led_flags_0", 0, 1],
                             "options": [
                                 ["None", 0],
                                 ["Force On", 16],
@@ -345,9 +345,9 @@
                         },
 
                         {
-                            "label": "Scroll Lock LED Effect",
+                            "label": "LED 1 Effect",
                             "type": "dropdown",
-                            "content": ["id_custom_led_flags_a7", 0, 2],
+                            "content": ["id_custom_led_flags_1", 0, 2],
                             "options": [
                                 ["None", 0],
                                 ["Force On", 16],
@@ -364,9 +364,9 @@
                         },
 
                         {
-                            "label": "Caps Lock LED Effect",
+                            "label": "LED 2 Effect",
                             "type": "dropdown",
-                            "content": ["id_custom_led_flags_b0", 0, 3],
+                            "content": ["id_custom_led_flags_2", 0, 3],
                             "options": [
                                 ["None", 0],
                                 ["Force On", 16],
@@ -387,9 +387,9 @@
                     "label": "LED Indicator Options",
                     "content": [
                         {
-                            "label": "Esc Indicator",
+                            "label": "LED 0 Indicator",
                             "type": "dropdown",
-                            "content": ["id_custom_indicator_a6", 0, 4],
+                            "content": ["id_custom_indicator_0", 0, 4],
                             "options": [
                                 ["None", 0],
                                 ["Scroll Lock", 1],
@@ -406,9 +406,9 @@
                             ]
                         },
                         {
-                            "label": "Scroll Lock Indicator",
+                            "label": "LED 1 Indicator",
                             "type": "dropdown",
-                            "content": ["id_custom_indicator_a7", 0, 5],
+                            "content": ["id_custom_indicator_1", 0, 5],
                             "options": [
                                 ["None", 0],
                                 ["Scroll Lock", 1],
@@ -425,9 +425,9 @@
                             ]
                         },
                         {
-                            "label": "Caps Lock Indicator",
+                            "label": "LED 2 Indicator",
                             "type": "dropdown",
-                            "content": ["id_custom_indicator_b0", 0, 6],
+                            "content": ["id_custom_indicator_2", 0, 6],
                             "options": [
                                 ["None", 0],
                                 ["Scroll Lock", 1],

@@ -4,7 +4,7 @@
 
 #include "quantum.h"
 
-#define MY_CONFIG_VERSION 1u
+#define MY_CONFIG_VERSION 2u
 #define MY_CONFIG_LED_COUNT 3u
 #define MY_CONFIG_LAYER_COUNT 4u
 #define MY_CONFIG_POINTING_MODE_COUNT 3u
@@ -50,14 +50,14 @@ void my_config_save(void);
 
 #ifdef VIA_ENABLE
 enum custom_value_id {
-    // VIA 커스텀 값: 핀별 LED 플래그 (LED_MODE_* 비트 OR 값)
-    id_custom_led_flags_a6 = 1,
-    id_custom_led_flags_a7 = 2,
-    id_custom_led_flags_b0 = 3,
-    // VIA 커스텀 값: 핀별 인디케이터 선택
-    id_custom_indicator_a6 = 4,
-    id_custom_indicator_a7 = 5,
-    id_custom_indicator_b0 = 6,
+    // VIA 커스텀 값: LED 0/1/2 이펙트
+    id_custom_led_flags_0 = 1,
+    id_custom_led_flags_1 = 2,
+    id_custom_led_flags_2 = 3,
+    // VIA 커스텀 값: LED 0/1/2 인디케이터 선택
+    id_custom_indicator_0 = 4,
+    id_custom_indicator_1 = 5,
+    id_custom_indicator_2 = 6,
     // VIA 커스텀 값: 레이어별 기본 트랙볼 모드
     id_custom_layer_mode_0 = 7,
     id_custom_layer_mode_1 = 8,
@@ -74,7 +74,7 @@ enum custom_value_id {
 };
 #endif
 
-// 핀 인덱스와 동일한 순서 사용: 0:A6, 1:A7, 2:B0
+// LED 인덱스 순서 사용: 0:B5, 1:B0, 2:B1
 uint8_t my_config_get_led_flags(uint8_t idx);
 void my_config_set_led_flags(uint8_t idx, uint8_t flags);
 

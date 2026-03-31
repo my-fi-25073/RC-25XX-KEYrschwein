@@ -13,16 +13,12 @@ typedef bool (*key_handler_t)(bool pressed, os_variant_t host);
 // 효과 비트 매크로는 my_effect.h에서 제공
 
 // LED 핀 정의
-#define LED_PIN_A6 A6
-#define LED_PIN_A7 A7
-#define LED_PIN_B0 B0
-
-#define IDX_A6 0
-#define IDX_A7 1
-#define IDX_B0 2
+#define LED_PIN_0 B5
+#define LED_PIN_1 B0
+#define LED_PIN_2 B1
 
 #define PIN_COUNT 3
-static const pin_t kPins[PIN_COUNT] = {LED_PIN_A6, LED_PIN_A7, LED_PIN_B0};
+static const pin_t kPins[PIN_COUNT] = {LED_PIN_0, LED_PIN_1, LED_PIN_2};
 
 static inline uint8_t get_pin_mode(uint8_t idx)
 {
@@ -35,9 +31,9 @@ static inline my_indicator_source_t get_indicator_src(uint8_t idx)
 
 static inline bool require_typing_state_update(void)
 {
-    const uint8_t m0 = get_pin_mode(IDX_A6);
-    const uint8_t m1 = get_pin_mode(IDX_A7);
-    const uint8_t m2 = get_pin_mode(IDX_B0);
+    const uint8_t m0 = get_pin_mode(0);
+    const uint8_t m1 = get_pin_mode(1);
+    const uint8_t m2 = get_pin_mode(2);
     return (((m0 | m1 | m2) & EFFECT_NEEDS_STATE) != 0);
 }
 
@@ -82,10 +78,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 void keyboard_post_init_user(void)
 {
-    // A6, A7, B0 핀 출력 설정
-    setPinOutput(LED_PIN_A6);
-    setPinOutput(LED_PIN_A7);
-    setPinOutput(LED_PIN_B0);
+    // B5, B0, B1 핀 출력 설정
+    setPinOutput(LED_PIN_0);
+    setPinOutput(LED_PIN_1);
+    setPinOutput(LED_PIN_2);
     my_effect_init();
     my_pointing_init();
 }
