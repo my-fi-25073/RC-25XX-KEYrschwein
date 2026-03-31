@@ -3,6 +3,7 @@
 #include "my_keycode.h"
 
 static bool s_scrolling = false;
+static bool s_sniping = false;
 
 static float s_scroll_accumulated_h = 0.0f;
 static float s_scroll_accumulated_v = 0.0f;
@@ -12,6 +13,7 @@ static float s_mouse_accumulated_y = 0.0f;
 void my_pointing_init(void)
 {
     s_scrolling = false;
+    s_sniping = false;
     s_scroll_accumulated_h = 0.0f;
     s_scroll_accumulated_v = 0.0f;
     s_mouse_accumulated_x = 0.0f;
@@ -68,4 +70,19 @@ bool process_my_pointing_keycodes(uint16_t keycode, bool pressed)
         default:
             return true;
     }
+}
+
+bool my_pointing_is_pointer_mode(void)
+{
+    return !s_scrolling && !s_sniping;
+}
+
+bool my_pointing_is_wheel_mode(void)
+{
+    return s_scrolling;
+}
+
+bool my_pointing_is_sniping_mode(void)
+{
+    return s_sniping;
 }

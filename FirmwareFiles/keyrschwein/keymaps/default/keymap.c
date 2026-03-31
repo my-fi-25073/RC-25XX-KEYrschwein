@@ -4,9 +4,9 @@
 #include QMK_KEYBOARD_H
 #include "my_config.h"
 #include "my_effect.h"
+#include "my_keycode.h"
 #include "my_pointing.h"
 #include "os_detection.h"
-#include "my_keycode.h"
 
 typedef bool (*key_handler_t)(bool pressed, os_variant_t host);
 
@@ -22,21 +22,23 @@ typedef bool (*key_handler_t)(bool pressed, os_variant_t host);
 #define IDX_B0 2
 
 #define PIN_COUNT 3
-static const pin_t kPins[PIN_COUNT] = { LED_PIN_A6, LED_PIN_A7, LED_PIN_B0 };
+static const pin_t kPins[PIN_COUNT] = {LED_PIN_A6, LED_PIN_A7, LED_PIN_B0};
 
-// 인디케이터 소스: myfi 설정 사용 (0:none,1:scroll,2:caps)
-typedef enum {
+// 인디케이터 소스: myfi 설정 사용
+typedef enum
+{
     IND_NONE = 0,
     IND_SCROLL = 1,
     IND_CAPS = 2,
-    IND_LAYER0 = 3,
+    IND_NUM = 3,
+    IND_KANA = 4,
+    IND_LAYER0 = 5,
     IND_LAYER1,
     IND_LAYER2,
     IND_LAYER3,
-    IND_LAYER4,
-    IND_LAYER5,
-    IND_CUSTOM0,
-    IND_CUSTOM1,
+    IND_POINTER_MODE,
+    IND_WHEEL_MODE,
+    IND_SNIPING_MODE,
 } indicator_t;
 
 static inline uint8_t get_pin_mode(uint8_t idx)
@@ -54,6 +56,30 @@ static inline bool require_typing_state_update(void)
     const uint8_t m1 = get_pin_mode(IDX_A7);
     const uint8_t m2 = get_pin_mode(IDX_B0);
     return (((m0 | m1 | m2) & EFFECT_NEEDS_STATE) != 0);
+}
+
+static bool is_indicator_active(indicator_t ind, led_t leds)
+{
+    if (ind == IND_SCROLL)
+        return leds.scroll_lock;
+    if (ind == IND_CAPS)
+        return leds.caps_lock;
+    if (ind == IND_NUM)
+        return leds.num_lock;
+    if (ind == IND_KANA)
+        return leds.kana;
+    if (ind >= IND_LAYER0 && ind <= IND_LAYER3)
+    {
+        uint8_t target = (uint8_t)(ind - IND_LAYER0);
+        return (get_highest_layer(layer_state) == target);
+    }
+    if (ind == IND_POINTER_MODE)
+        return my_pointing_is_pointer_mode();
+    if (ind == IND_WHEEL_MODE)
+        return my_pointing_is_wheel_mode();
+    if (ind == IND_SNIPING_MODE)
+        return my_pointing_is_sniping_mode();
+    return false;
 }
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -94,7 +120,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     // clang-format on
 };
 
-
 void keyboard_post_init_user(void)
 {
     // A6, A7, B0 핀 출력 설정
@@ -114,17 +139,16 @@ void matrix_scan_user(void)
         const indicator_t ind = get_indicator_src(i);
         const uint8_t mode = get_pin_mode(i);
 
-        bool ind_on = false;
-        if (ind == IND_SCROLL) ind_on = leds.scroll_lock;
-        else if (ind == IND_CAPS) ind_on = leds.caps_lock;
-        else if (ind >= IND_LAYER0 && ind <= IND_LAYER5)
-        {
-            uint8_t target = (uint8_t)(ind - IND_LAYER0);
-            ind_on = (get_highest_layer(layer_state) == target);
-        }
+        bool ind_on = is_indicator_active(ind, leds);
 
-        if (ind_on) { writePinHigh(pin); }
-        else { my_effect_apply_pin_effect(pin, mode); }
+        if (ind_on)
+        {
+            writePinHigh(pin);
+        }
+        else
+        {
+            my_effect_apply_pin_effect(pin, mode);
+        }
     }
 }
 
@@ -138,14 +162,7 @@ void housekeeping_task_user(void)
         const uint8_t mode = get_pin_mode(i);
 
         // 인디케이터 ON이면 이펙트 무시
-        bool ind_on = false;
-        if (ind == IND_SCROLL) ind_on = leds.scroll_lock;
-        else if (ind == IND_CAPS) ind_on = leds.caps_lock;
-        else if (ind >= IND_LAYER0 && ind <= IND_LAYER5)
-        {
-            uint8_t target = (uint8_t)(ind - IND_LAYER0);
-            ind_on = (get_highest_layer(layer_state) == target);
-        }
+        bool ind_on = is_indicator_active(ind, leds);
         my_effect_update_effects_for_pin(pin, mode, ind_on);
     }
 }
@@ -163,7 +180,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record)
     }
 
     os_variant_t host = detected_host_os();
-    if (!process_my_custom_keycodes(keycode, record->event.pressed, host)) return false;
+    if (!process_my_custom_keycodes(keycode, record->event.pressed, host))
+        return false;
 
     return true;
 }

@@ -21,3 +21,6 @@
 void my_pointing_init(void);
 report_mouse_t my_pointing_device_task(report_mouse_t mouse_report);
 bool process_my_pointing_keycodes(uint16_t keycode, bool pressed);
+bool my_pointing_is_pointer_mode(void);
+bool my_pointing_is_wheel_mode(void);
+bool my_pointing_is_sniping_mode(void);
