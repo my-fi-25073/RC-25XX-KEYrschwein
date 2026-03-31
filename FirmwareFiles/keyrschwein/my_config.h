@@ -1,26 +1,74 @@
 #pragma once
 
+#include <stdbool.h>
+
 #include "quantum.h"
 
-typedef union {
-    uint32_t raw; // 모든 설정은 my_config.c에서 비트 pack/unpack으로 관리
+#define MY_CONFIG_VERSION 1u
+#define MY_CONFIG_LED_COUNT 3u
+#define MY_CONFIG_LAYER_COUNT 4u
+#define MY_CONFIG_POINTING_MODE_COUNT 3u
+#define MY_CONFIG_DIVISOR_UI_MIN 1u
+#define MY_CONFIG_DIVISOR_UI_MAX 100u
+#define MY_CONFIG_DIVISOR_UI_STEP 10u
+#define MY_CONFIG_INDICATOR_SOURCE_MAX IND_SNIPING_MODE
+
+typedef enum {
+    IND_NONE = 0,
+    IND_SCROLL = 1,
+    IND_CAPS = 2,
+    IND_NUM = 3,
+    IND_KANA = 4,
+    IND_LAYER0 = 5,
+    IND_LAYER1,
+    IND_LAYER2,
+    IND_LAYER3,
+    IND_POINTER_MODE,
+    IND_WHEEL_MODE,
+    IND_SNIPING_MODE,
+} my_indicator_source_t;
+
+enum my_config_sensor_flags {
+    MY_CONFIG_SENSOR_INVERT_X = 1u << 0,
+    MY_CONFIG_SENSOR_INVERT_Y = 1u << 1,
+};
+
+typedef struct __attribute__((packed)) {
+    uint8_t version;
+    uint8_t led_flags[MY_CONFIG_LED_COUNT];
+    uint8_t indicator_source[MY_CONFIG_LED_COUNT];
+    uint8_t layer_default_mode[MY_CONFIG_LAYER_COUNT];
+    uint8_t mode_divisor[MY_CONFIG_POINTING_MODE_COUNT];
+    uint8_t sensor_flags;
+    uint8_t reserved;
 } my_config_t;
 
 extern my_config_t g_my_config;
 
-// 변경이 있을 경우에만 EEPROM 저장
-void my_config_save_if_changed(uint32_t before_raw);
+void my_config_save(void);
 
 #ifdef VIA_ENABLE
 enum custom_value_id {
     // VIA 커스텀 값: 핀별 LED 플래그 (LED_MODE_* 비트 OR 값)
-    id_custom_led_flags_a6 = 0,
-    id_custom_led_flags_a7,
-    id_custom_led_flags_b0,
-    // VIA 커스텀 값: 핀별 인디케이터 선택(0:none,1:scroll,2:caps)
-    id_custom_indicator_a6,
-    id_custom_indicator_a7,
-    id_custom_indicator_b0
+    id_custom_led_flags_a6 = 1,
+    id_custom_led_flags_a7 = 2,
+    id_custom_led_flags_b0 = 3,
+    // VIA 커스텀 값: 핀별 인디케이터 선택
+    id_custom_indicator_a6 = 4,
+    id_custom_indicator_a7 = 5,
+    id_custom_indicator_b0 = 6,
+    // VIA 커스텀 값: 레이어별 기본 트랙볼 모드
+    id_custom_layer_mode_0 = 7,
+    id_custom_layer_mode_1 = 8,
+    id_custom_layer_mode_2 = 9,
+    id_custom_layer_mode_3 = 10,
+    // VIA 커스텀 값: 모드별 divisor UI 값
+    id_custom_mode_divisor_pointer = 11,
+    id_custom_mode_divisor_wheel = 12,
+    id_custom_mode_divisor_sniping = 13,
+    // VIA 커스텀 값: 센서 축 반전
+    id_custom_sensor_invert_x = 14,
+    id_custom_sensor_invert_y = 15,
 };
 #endif
 
@@ -28,8 +76,17 @@ enum custom_value_id {
 uint8_t my_config_get_led_flags(uint8_t idx);
 void my_config_set_led_flags(uint8_t idx, uint8_t flags);
 
-// 인디케이터 get/set (0:none, 1:scroll, 2:caps)
+// 인디케이터 get/set
 uint8_t my_config_get_indicator(uint8_t idx);
 void my_config_set_indicator(uint8_t idx, uint8_t indicator);
 
-// 버전 관리는 사용하지 않으므로 제거됨
+uint8_t my_config_get_layer_default_mode(uint8_t layer);
+void my_config_set_layer_default_mode(uint8_t layer, uint8_t mode);
+
+uint8_t my_config_get_mode_divisor(uint8_t mode);
+void my_config_set_mode_divisor(uint8_t mode, uint8_t value);
+
+bool my_config_get_sensor_invert_x(void);
+bool my_config_get_sensor_invert_y(void);
+void my_config_set_sensor_invert_x(bool enabled);
+void my_config_set_sensor_invert_y(bool enabled);

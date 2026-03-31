@@ -1,7 +1,7 @@
 {
     "name": "Keyrschwein",
     "vendorId": "0x4D46",
-    "productId": "0x3333",
+    "productId": "0x4B53",
     "matrix": {
         "rows": 7,
         "cols": 21
@@ -328,7 +328,7 @@
                         {
                             "label": "Esc LED Effect",
                             "type": "dropdown",
-                            "content": ["id_custom_led_flags_a6", 10, 0],
+                            "content": ["id_custom_led_flags_a6", 0, 1],
                             "options": [
                                 ["None", 0],
                                 ["Force On", 16],
@@ -347,7 +347,7 @@
                         {
                             "label": "Scroll Lock LED Effect",
                             "type": "dropdown",
-                            "content": ["id_custom_led_flags_a7", 11, 0],
+                            "content": ["id_custom_led_flags_a7", 0, 2],
                             "options": [
                                 ["None", 0],
                                 ["Force On", 16],
@@ -366,7 +366,7 @@
                         {
                             "label": "Caps Lock LED Effect",
                             "type": "dropdown",
-                            "content": ["id_custom_led_flags_b0", 12, 0],
+                            "content": ["id_custom_led_flags_b0", 0, 3],
                             "options": [
                                 ["None", 0],
                                 ["Force On", 16],
@@ -389,32 +389,147 @@
                         {
                             "label": "Esc Indicator",
                             "type": "dropdown",
-                            "content": ["id_custom_indicator_a6", 20, 0],
+                            "content": ["id_custom_indicator_a6", 0, 4],
                             "options": [
                                 ["None", 0],
                                 ["Scroll Lock", 1],
-                                ["Caps Lock", 2]
+                                ["Caps Lock", 2],
+                                ["Num Lock", 3],
+                                ["Kana", 4],
+                                ["Layer 0", 5],
+                                ["Layer 1", 6],
+                                ["Layer 2", 7],
+                                ["Layer 3", 8],
+                                ["Pointer Mode", 9],
+                                ["Wheel Mode", 10],
+                                ["Sniping Mode", 11]
                             ]
                         },
                         {
                             "label": "Scroll Lock Indicator",
                             "type": "dropdown",
-                            "content": ["id_custom_indicator_a7", 21, 0],
+                            "content": ["id_custom_indicator_a7", 0, 5],
                             "options": [
                                 ["None", 0],
                                 ["Scroll Lock", 1],
-                                ["Caps Lock", 2]
+                                ["Caps Lock", 2],
+                                ["Num Lock", 3],
+                                ["Kana", 4],
+                                ["Layer 0", 5],
+                                ["Layer 1", 6],
+                                ["Layer 2", 7],
+                                ["Layer 3", 8],
+                                ["Pointer Mode", 9],
+                                ["Wheel Mode", 10],
+                                ["Sniping Mode", 11]
                             ]
                         },
                         {
                             "label": "Caps Lock Indicator",
                             "type": "dropdown",
-                            "content": ["id_custom_indicator_b0", 22, 0],
+                            "content": ["id_custom_indicator_b0", 0, 6],
                             "options": [
                                 ["None", 0],
                                 ["Scroll Lock", 1],
-                                ["Caps Lock", 2]
+                                ["Caps Lock", 2],
+                                ["Num Lock", 3],
+                                ["Kana", 4],
+                                ["Layer 0", 5],
+                                ["Layer 1", 6],
+                                ["Layer 2", 7],
+                                ["Layer 3", 8],
+                                ["Pointer Mode", 9],
+                                ["Wheel Mode", 10],
+                                ["Sniping Mode", 11]
                             ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "label": "Trackball",
+            "content": [
+                {
+                    "label": "Default Modes",
+                    "content": [
+                        {
+                            "label": "Layer 0 Mode",
+                            "type": "dropdown",
+                            "content": ["id_custom_layer_mode_0", 0, 7],
+                            "options": [
+                                ["Pointer", 0],
+                                ["Wheel", 1],
+                                ["Sniping", 2]
+                            ]
+                        },
+                        {
+                            "label": "Layer 1 Mode",
+                            "type": "dropdown",
+                            "content": ["id_custom_layer_mode_1", 0, 8],
+                            "options": [
+                                ["Pointer", 0],
+                                ["Wheel", 1],
+                                ["Sniping", 2]
+                            ]
+                        },
+                        {
+                            "label": "Layer 2 Mode",
+                            "type": "dropdown",
+                            "content": ["id_custom_layer_mode_2", 0, 9],
+                            "options": [
+                                ["Pointer", 0],
+                                ["Wheel", 1],
+                                ["Sniping", 2]
+                            ]
+                        },
+                        {
+                            "label": "Layer 3 Mode",
+                            "type": "dropdown",
+                            "content": ["id_custom_layer_mode_3", 0, 10],
+                            "options": [
+                                ["Pointer", 0],
+                                ["Wheel", 1],
+                                ["Sniping", 2]
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "label": "Speed",
+                    "content": [
+                        {
+                            "label": "Pointer Speed",
+                            "type": "range",
+                            "options": [1, 100],
+                            "content": ["id_custom_mode_divisor_pointer", 0, 11]
+                        },
+                        {
+                            "label": "Wheel Speed",
+                            "type": "range",
+                            "options": [1, 100],
+                            "content": ["id_custom_mode_divisor_wheel", 0, 12]
+                        },
+                        {
+                            "label": "Sniping Speed",
+                            "type": "range",
+                            "options": [1, 100],
+                            "content": ["id_custom_mode_divisor_sniping", 0, 13]
+                        }
+                    ]
+                },
+                {
+                    "label": "Sensor",
+                    "content": [
+                        {
+                            "label": "Invert X",
+                            "type": "toggle",
+                            "content": ["id_custom_sensor_invert_x", 0, 14]
+                        },
+                        {
+                            "label": "Invert Y",
+                            "type": "toggle",
+                            "content": ["id_custom_sensor_invert_y", 0, 15]
                         }
                     ]
                 }
@@ -491,6 +606,51 @@
             "title": "Unfold the current region recursively in Visual Studio Code",
             "name": "VS Code Unfold Recursive",
             "shortName": "VC UFDR"
+        },
+        {
+            "title": "Hold wheel mode while the key is pressed",
+            "name": "Hold Wheel",
+            "shortName": "HLD WHL"
+        },
+        {
+            "title": "Toggle wheel mode on and off",
+            "name": "Toggle Wheel",
+            "shortName": "TOG WHL"
+        },
+        {
+            "title": "Hold sniping mode while the key is pressed",
+            "name": "Hold Snipe",
+            "shortName": "HLD SNI"
+        },
+        {
+            "title": "Toggle sniping mode on and off",
+            "name": "Toggle Snipe",
+            "shortName": "TOG SNI"
+        },
+        {
+            "title": "Clear trackball overrides and return to pointer mode",
+            "name": "Set Pointer",
+            "shortName": "SET PTR"
+        },
+        {
+            "title": "Increase current mode speed slider by 10",
+            "name": "Speed Up",
+            "shortName": "DPI UP"
+        },
+        {
+            "title": "Decrease current mode speed slider by 10",
+            "name": "Speed Down",
+            "shortName": "DPI DN"
+        },
+        {
+            "title": "Toggle horizontal-only wheel constraint",
+            "name": "Wheel X",
+            "shortName": "CON SCX"
+        },
+        {
+            "title": "Toggle vertical-only wheel constraint",
+            "name": "Wheel Y",
+            "shortName": "CON SCY"
         }
     ]
 }

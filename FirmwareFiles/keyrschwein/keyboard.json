@@ -12,6 +12,9 @@
         "mousekey": true,
         "nkro": true
     },
+    "bootmagic": {
+        "matrix": [2, 0]
+    },
     "matrix_pins": {
         "cols": ["B7", "B6", "B4", "B3", "A15", "A14", "A13", "A10", "A9", "A8", "B15", "B14", "B13", "B12", "B11", "B10", "B2", "F0", "C15", "C14", "C13"],
         "rows": ["B8", "B9", "A3", "A2", "A1", "A0", "F1"]
@@ -21,7 +24,12 @@
     "usb": {
         "device_version": "1.0.0",
         "vid": "0x4D46",
-        "pid": "0x3930"
+        "pid": "0x4B53"
+    },
+    "host": {
+        "default": {
+            "nkro": true
+        }
     },
     "layouts": {
         "LAYOUT": {

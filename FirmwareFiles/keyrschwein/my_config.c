@@ -1,208 +1,333 @@
-// myfi: VIA 제어용 LED 플래그 저장/로드/제공
+// myfi: VIA/QMK 제어용 설정 저장/로드/제공
 #include "my_config.h"
-#include "quantum.h"
+
+#include <string.h>
+
 #include "eeprom.h"
 
+#ifdef VIA_ENABLE
+#    include "via.h"
+#endif
+
 #ifndef BIT
-#define BIT(n) (1u << (n))
+#    define BIT(n) (1u << (n))
 #endif
 
 my_config_t g_my_config;
 
-// --- Bit packing layout (LSB-first) ---
-#define MYFI_A6_SHIFT      0u
-#define MYFI_A7_SHIFT      5u
-#define MYFI_B0_SHIFT      10u
-#define MYFI_IND_A6_SHIFT  15u
-#define MYFI_IND_A7_SHIFT  19u
-#define MYFI_IND_B0_SHIFT  23u
+static bool s_my_config_dirty = false;
 
-#define MYFI_FLAGS_MASK    0x1Fu
-#define MYFI_IND_MASK      0x0Fu
-
-static inline uint32_t my_config_pack_field(uint32_t raw, uint32_t value, uint32_t shift, uint32_t mask)
-{
-    raw &= ~(mask << shift);
-    raw |= ((value & mask) << shift);
-    return raw;
+static uint8_t clamp_idx(uint8_t idx) {
+    return (idx < MY_CONFIG_LED_COUNT) ? idx : (MY_CONFIG_LED_COUNT - 1u);
 }
 
-static inline uint32_t my_config_unpack_field(uint32_t raw, uint32_t shift, uint32_t mask)
-{
-    return (raw >> shift) & mask;
+static uint8_t clamp_layer(uint8_t layer) {
+    return (layer < MY_CONFIG_LAYER_COUNT) ? layer : 0u;
 }
 
-static void read_my_config_from_eeprom(my_config_t* config)
-{
-    config->raw = eeconfig_read_kb();
+static uint8_t clamp_mode(uint8_t mode) {
+    return (mode < MY_CONFIG_POINTING_MODE_COUNT) ? mode : 0u;
 }
 
-static void write_my_config_to_eeprom(const my_config_t* config)
-{
-    eeconfig_update_kb(config->raw);
+static uint8_t clamp_divisor_ui(uint8_t value) {
+    if (value < MY_CONFIG_DIVISOR_UI_MIN) return MY_CONFIG_DIVISOR_UI_MIN;
+    if (value > MY_CONFIG_DIVISOR_UI_MAX) return MY_CONFIG_DIVISOR_UI_MAX;
+    return value;
 }
 
-static void my_config_apply_defaults(my_config_t* config)
-{
-    uint32_t raw = 0u;
+static uint32_t read_my_config_from_storage(my_config_t *config) {
+#if defined(VIA_ENABLE) && (VIA_EEPROM_CUSTOM_CONFIG_SIZE > 0)
+    return via_read_custom_config(config, 0, sizeof(*config));
+#elif defined(EECONFIG_KB_DATA_SIZE) && (EECONFIG_KB_DATA_SIZE > 0)
+    return eeconfig_read_kb_datablock(config, 0, sizeof(*config));
+#else
+    (void)config;
+    return 0;
+#endif
+}
+
+static uint32_t write_my_config_to_storage(const my_config_t *config) {
+#if defined(VIA_ENABLE) && (VIA_EEPROM_CUSTOM_CONFIG_SIZE > 0)
+    return via_update_custom_config(config, 0, sizeof(*config));
+#elif defined(EECONFIG_KB_DATA_SIZE) && (EECONFIG_KB_DATA_SIZE > 0)
+    return eeconfig_update_kb_datablock(config, 0, sizeof(*config));
+#else
+    (void)config;
+    return 0;
+#endif
+}
+
+static bool my_config_is_valid(const my_config_t *config) {
+    return config->version == MY_CONFIG_VERSION;
+}
+
+static void my_config_apply_defaults(my_config_t *config) {
+    memset(config, 0, sizeof(*config));
+
+    config->version = MY_CONFIG_VERSION;
+
     // keymap.c 기본 효과: A6: Edge+Invert(12), A7: Edge(4), B0: Hold+Invert(9)
-    raw = my_config_pack_field(raw, (uint32_t)(BIT(2) | BIT(3)), MYFI_A6_SHIFT, MYFI_FLAGS_MASK);
-    raw = my_config_pack_field(raw, (uint32_t)(BIT(2)),          MYFI_A7_SHIFT, MYFI_FLAGS_MASK);
-    raw = my_config_pack_field(raw, (uint32_t)(BIT(0) | BIT(3)), MYFI_B0_SHIFT, MYFI_FLAGS_MASK);
-    // 인디케이터 기본: A6:none(0), A7:scroll(1), B0:caps(2)
-    raw = my_config_pack_field(raw, 0u, MYFI_IND_A6_SHIFT, MYFI_IND_MASK);
-    raw = my_config_pack_field(raw, 1u, MYFI_IND_A7_SHIFT, MYFI_IND_MASK);
-    raw = my_config_pack_field(raw, 2u, MYFI_IND_B0_SHIFT, MYFI_IND_MASK);
-    // 버전 필드는 더 이상 사용하지 않음
-    config->raw = raw;
+    config->led_flags[0] = (uint8_t)(BIT(2) | BIT(3));
+    config->led_flags[1] = (uint8_t)(BIT(2));
+    config->led_flags[2] = (uint8_t)(BIT(0) | BIT(3));
+
+    // 인디케이터 기본: A6:none(effect only), A7:scroll, B0:caps
+    config->indicator_source[0] = IND_NONE;
+    config->indicator_source[1] = IND_SCROLL;
+    config->indicator_source[2] = IND_CAPS;
+
+    for (uint8_t layer = 0; layer < MY_CONFIG_LAYER_COUNT; layer++) {
+        config->layer_default_mode[layer] = 0u;
+    }
+
+    // UI slider defaults: 35 = current feel baseline, sniping is slower by default.
+    config->mode_divisor[0] = 35u; // POINTER
+    config->mode_divisor[1] = 35u; // WHEEL
+    config->mode_divisor[2] = 20u; // SNIPING
+
+    config->sensor_flags = 0u;
+    config->reserved     = 0u;
 }
 
-void eeconfig_init_kb(void)
-{
+static void my_config_mark_dirty_if_changed(const my_config_t *before) {
+    if (memcmp(before, &g_my_config, sizeof(g_my_config)) != 0) {
+        s_my_config_dirty = true;
+    }
+}
+
+void my_config_save(void) {
+    if (!s_my_config_dirty) {
+        return;
+    }
+
+    write_my_config_to_storage(&g_my_config);
+    s_my_config_dirty = false;
+}
+
+void eeconfig_init_kb(void) {
     my_config_apply_defaults(&g_my_config);
-    write_my_config_to_eeprom(&g_my_config);
+    write_my_config_to_storage(&g_my_config);
+    s_my_config_dirty = false;
     eeconfig_init_user();
 }
 
-void matrix_init_kb(void)
-{
-    read_my_config_from_eeprom(&g_my_config);
-    // 기본값 미설정 시 기본값 적용 후 저장
-    if (g_my_config.raw == 0u || g_my_config.raw == 0xFFFFFFFFu)
-    {
+void matrix_init_kb(void) {
+    read_my_config_from_storage(&g_my_config);
+    if (!my_config_is_valid(&g_my_config)) {
         my_config_apply_defaults(&g_my_config);
-        write_my_config_to_eeprom(&g_my_config);
+        write_my_config_to_storage(&g_my_config);
     }
+    s_my_config_dirty = false;
     matrix_init_user();
 }
 
-uint8_t my_config_get_led_flags(uint8_t idx)
-{
-    static const uint8_t shifts[3] = { MYFI_A6_SHIFT, MYFI_A7_SHIFT, MYFI_B0_SHIFT };
-    return (uint8_t)my_config_unpack_field(g_my_config.raw, shifts[(idx > 2) ? 2 : idx], MYFI_FLAGS_MASK);
+uint8_t my_config_get_led_flags(uint8_t idx) {
+    return g_my_config.led_flags[clamp_idx(idx)];
 }
 
-void my_config_set_led_flags(uint8_t idx, uint8_t flags)
-{
-    static const uint8_t shifts[3] = { MYFI_A6_SHIFT, MYFI_A7_SHIFT, MYFI_B0_SHIFT };
-    g_my_config.raw = my_config_pack_field(g_my_config.raw, flags, shifts[(idx > 2) ? 2 : idx], MYFI_FLAGS_MASK);
+void my_config_set_led_flags(uint8_t idx, uint8_t flags) {
+    my_config_t before              = g_my_config;
+    g_my_config.led_flags[clamp_idx(idx)] = flags;
+    my_config_mark_dirty_if_changed(&before);
 }
 
-uint8_t my_config_get_indicator(uint8_t idx)
-{
-    static const uint8_t shifts[3] = { MYFI_IND_A6_SHIFT, MYFI_IND_A7_SHIFT, MYFI_IND_B0_SHIFT };
-    return (uint8_t)my_config_unpack_field(g_my_config.raw, shifts[(idx > 2) ? 2 : idx], MYFI_IND_MASK);
+uint8_t my_config_get_indicator(uint8_t idx) {
+    return g_my_config.indicator_source[clamp_idx(idx)];
 }
 
-void my_config_set_indicator(uint8_t idx, uint8_t indicator)
-{
-    static const uint8_t shifts[3] = { MYFI_IND_A6_SHIFT, MYFI_IND_A7_SHIFT, MYFI_IND_B0_SHIFT };
-    uint8_t v = (uint8_t)(indicator & MYFI_IND_MASK);
-    g_my_config.raw = my_config_pack_field(g_my_config.raw, v, shifts[(idx > 2) ? 2 : idx], MYFI_IND_MASK);
+void my_config_set_indicator(uint8_t idx, uint8_t indicator) {
+    my_config_t before                     = g_my_config;
+    if (indicator > MY_CONFIG_INDICATOR_SOURCE_MAX) {
+        indicator = IND_NONE;
+    }
+    g_my_config.indicator_source[clamp_idx(idx)] = indicator;
+    my_config_mark_dirty_if_changed(&before);
+}
+
+uint8_t my_config_get_layer_default_mode(uint8_t layer) {
+    return g_my_config.layer_default_mode[clamp_layer(layer)];
+}
+
+void my_config_set_layer_default_mode(uint8_t layer, uint8_t mode) {
+    my_config_t before = g_my_config;
+    g_my_config.layer_default_mode[clamp_layer(layer)] = clamp_mode(mode);
+    my_config_mark_dirty_if_changed(&before);
+}
+
+uint8_t my_config_get_mode_divisor(uint8_t mode) {
+    return g_my_config.mode_divisor[clamp_mode(mode)];
+}
+
+void my_config_set_mode_divisor(uint8_t mode, uint8_t value) {
+    my_config_t before = g_my_config;
+    g_my_config.mode_divisor[clamp_mode(mode)] = clamp_divisor_ui(value);
+    my_config_mark_dirty_if_changed(&before);
+}
+
+bool my_config_get_sensor_invert_x(void) {
+    return (g_my_config.sensor_flags & MY_CONFIG_SENSOR_INVERT_X) != 0u;
+}
+
+bool my_config_get_sensor_invert_y(void) {
+    return (g_my_config.sensor_flags & MY_CONFIG_SENSOR_INVERT_Y) != 0u;
+}
+
+void my_config_set_sensor_invert_x(bool enabled) {
+    my_config_t before = g_my_config;
+    if (enabled) {
+        g_my_config.sensor_flags |= MY_CONFIG_SENSOR_INVERT_X;
+    } else {
+        g_my_config.sensor_flags &= (uint8_t)~MY_CONFIG_SENSOR_INVERT_X;
+    }
+    my_config_mark_dirty_if_changed(&before);
+}
+
+void my_config_set_sensor_invert_y(bool enabled) {
+    my_config_t before = g_my_config;
+    if (enabled) {
+        g_my_config.sensor_flags |= MY_CONFIG_SENSOR_INVERT_Y;
+    } else {
+        g_my_config.sensor_flags &= (uint8_t)~MY_CONFIG_SENSOR_INVERT_Y;
+    }
+    my_config_mark_dirty_if_changed(&before);
 }
 
 #ifdef VIA_ENABLE
-// VIA 커스텀 get/set: 핀별 LED 플래그 3종
-void custom_config_get_value(uint8_t *data)
-{
+static void custom_config_get_value(uint8_t *data) {
     uint8_t *value_id   = &(data[0]);
     uint8_t *value_data = &(data[1]);
 
-    switch (*value_id)
-    {
-        case id_custom_led_flags_a6: *value_data = my_config_get_led_flags(0); break;
-        case id_custom_led_flags_a7: *value_data = my_config_get_led_flags(1); break;
-        case id_custom_led_flags_b0: *value_data = my_config_get_led_flags(2); break;
-        case id_custom_indicator_a6: *value_data = my_config_get_indicator(0); break;
-        case id_custom_indicator_a7: *value_data = my_config_get_indicator(1); break;
-        case id_custom_indicator_b0: *value_data = my_config_get_indicator(2); break;
+    switch (*value_id) {
+        case id_custom_led_flags_a6:
+            value_data[0] = my_config_get_led_flags(0);
+            break;
+        case id_custom_led_flags_a7:
+            value_data[0] = my_config_get_led_flags(1);
+            break;
+        case id_custom_led_flags_b0:
+            value_data[0] = my_config_get_led_flags(2);
+            break;
+        case id_custom_indicator_a6:
+            value_data[0] = my_config_get_indicator(0);
+            break;
+        case id_custom_indicator_a7:
+            value_data[0] = my_config_get_indicator(1);
+            break;
+        case id_custom_indicator_b0:
+            value_data[0] = my_config_get_indicator(2);
+            break;
+        case id_custom_layer_mode_0:
+            value_data[0] = my_config_get_layer_default_mode(0);
+            break;
+        case id_custom_layer_mode_1:
+            value_data[0] = my_config_get_layer_default_mode(1);
+            break;
+        case id_custom_layer_mode_2:
+            value_data[0] = my_config_get_layer_default_mode(2);
+            break;
+        case id_custom_layer_mode_3:
+            value_data[0] = my_config_get_layer_default_mode(3);
+            break;
+        case id_custom_mode_divisor_pointer:
+            value_data[0] = my_config_get_mode_divisor(0);
+            break;
+        case id_custom_mode_divisor_wheel:
+            value_data[0] = my_config_get_mode_divisor(1);
+            break;
+        case id_custom_mode_divisor_sniping:
+            value_data[0] = my_config_get_mode_divisor(2);
+            break;
+        case id_custom_sensor_invert_x:
+            value_data[0] = my_config_get_sensor_invert_x() ? 1u : 0u;
+            break;
+        case id_custom_sensor_invert_y:
+            value_data[0] = my_config_get_sensor_invert_y() ? 1u : 0u;
+            break;
+        default:
+            break;
     }
 }
 
-void my_config_save_if_changed(uint32_t before_raw)
-{
-    if (g_my_config.raw != before_raw)
-    {
-        write_my_config_to_eeprom(&g_my_config);
-    }
-}
-
-void custom_config_set_value(uint8_t *data)
-{
+static void custom_config_set_value(uint8_t *data) {
     uint8_t *value_id   = &(data[0]);
     uint8_t *value_data = &(data[1]);
-    uint32_t before_raw = g_my_config.raw;
 
-    switch (*value_id)
-    {
-        case id_custom_led_flags_a6: my_config_set_led_flags(0, *value_data); break;
-        case id_custom_led_flags_a7: my_config_set_led_flags(1, *value_data); break;
-        case id_custom_led_flags_b0: my_config_set_led_flags(2, *value_data); break;
-        case id_custom_indicator_a6: my_config_set_indicator(0, *value_data); break;
-        case id_custom_indicator_a7: my_config_set_indicator(1, *value_data); break;
-        case id_custom_indicator_b0: my_config_set_indicator(2, *value_data); break;
+    switch (*value_id) {
+        case id_custom_led_flags_a6:
+            my_config_set_led_flags(0, value_data[0]);
+            break;
+        case id_custom_led_flags_a7:
+            my_config_set_led_flags(1, value_data[0]);
+            break;
+        case id_custom_led_flags_b0:
+            my_config_set_led_flags(2, value_data[0]);
+            break;
+        case id_custom_indicator_a6:
+            my_config_set_indicator(0, value_data[0]);
+            break;
+        case id_custom_indicator_a7:
+            my_config_set_indicator(1, value_data[0]);
+            break;
+        case id_custom_indicator_b0:
+            my_config_set_indicator(2, value_data[0]);
+            break;
+        case id_custom_layer_mode_0:
+            my_config_set_layer_default_mode(0, value_data[0]);
+            break;
+        case id_custom_layer_mode_1:
+            my_config_set_layer_default_mode(1, value_data[0]);
+            break;
+        case id_custom_layer_mode_2:
+            my_config_set_layer_default_mode(2, value_data[0]);
+            break;
+        case id_custom_layer_mode_3:
+            my_config_set_layer_default_mode(3, value_data[0]);
+            break;
+        case id_custom_mode_divisor_pointer:
+            my_config_set_mode_divisor(0, value_data[0]);
+            break;
+        case id_custom_mode_divisor_wheel:
+            my_config_set_mode_divisor(1, value_data[0]);
+            break;
+        case id_custom_mode_divisor_sniping:
+            my_config_set_mode_divisor(2, value_data[0]);
+            break;
+        case id_custom_sensor_invert_x:
+            my_config_set_sensor_invert_x(value_data[0] != 0u);
+            break;
+        case id_custom_sensor_invert_y:
+            my_config_set_sensor_invert_y(value_data[0] != 0u);
+            break;
+        default:
+            break;
     }
-
-    my_config_save_if_changed(before_raw);
 }
 
-void via_custom_value_command_kb(uint8_t *data, uint8_t length)
-{
+void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
     uint8_t *command_id        = &(data[0]);
     uint8_t *channel_id        = &(data[1]);
     uint8_t *value_id_and_data = &(data[2]);
 
-    // 채널 우선 라우팅: 컨트롤 분리 (10/11/12: LED flags A6/A7/B0, 20/21/22: indicator A6/A7/B0)
-    uint8_t ch = *channel_id;
-    if (ch >= 10 && ch <= 12)
-    {
-        uint8_t idx = (uint8_t)(ch - 10);
-        // flags channel
-        if (*command_id == id_custom_set_value)
-        {
-            uint8_t v = value_id_and_data[1];
-            my_config_set_led_flags(idx, v);
-            write_my_config_to_eeprom(&g_my_config);
-        }
-        else if (*command_id == id_custom_get_value)
-        {
-            value_id_and_data[1] = my_config_get_led_flags(idx);
-        }
-        else if (*command_id == id_custom_save)
-        {
-            write_my_config_to_eeprom(&g_my_config);
-        }
-        else
-        {
-            *command_id = id_unhandled;
-        }
-        return;
-    }
-    else if (ch >= 20 && ch <= 22)
-    {
-        uint8_t idx = (uint8_t)(ch - 20);
-        // indicator channel
-        if (*command_id == id_custom_set_value)
-        {
-            uint8_t v = value_id_and_data[1];
-            my_config_set_indicator(idx, v);
-            write_my_config_to_eeprom(&g_my_config);
-        }
-        else if (*command_id == id_custom_get_value)
-        {
-            value_id_and_data[1] = my_config_get_indicator(idx);
-        }
-        else if (*command_id == id_custom_save)
-        {
-            write_my_config_to_eeprom(&g_my_config);
-        }
-        else
-        {
-            *command_id = id_unhandled;
-        }
+    if (*channel_id != id_custom_channel) {
+        *command_id = id_unhandled;
         return;
     }
 
-    *command_id = id_unhandled;
+    switch (*command_id) {
+        case id_custom_set_value:
+            custom_config_set_value(value_id_and_data);
+            break;
+        case id_custom_get_value:
+            custom_config_get_value(value_id_and_data);
+            break;
+        case id_custom_save:
+            my_config_save();
+            break;
+        default:
+            *command_id = id_unhandled;
+            break;
+    }
+
+    (void)length;
 }
 #endif

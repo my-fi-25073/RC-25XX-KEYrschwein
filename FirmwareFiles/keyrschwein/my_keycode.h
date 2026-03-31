@@ -86,9 +86,19 @@ enum my_keycodes
     VC_FLDR, // visual studio code fold recursive
     VC_UFDR, // visual studio code unfold recursive
 
-    DRG_SCR, // hold scroll mode
-    TOG_SCR, // toggle scroll mode
+    DRG_SCR, // legacy: hold wheel mode
+    TOG_SCR, // legacy: toggle wheel mode
+    HLD_SNI, // hold sniping mode
+    TOG_SNI, // toggle sniping mode
+    SET_PTR, // force pointer mode
+    DPI_UP,  // step up current mode divisor UI value
+    DPI_DN,  // step down current mode divisor UI value
+    CON_SCX, // constrain wheel output to horizontal
+    CON_SCY, // constrain wheel output to vertical
 };
+
+#define HLD_WHL DRG_SCR
+#define TOG_WHL TOG_SCR
 
 // 핸들러 진입점: 처리했다면 false 반환(상위 처리 중단), 미처리면 true 반환
 bool process_my_custom_keycodes(uint16_t keycode, bool pressed, os_variant_t host);
