@@ -34,8 +34,7 @@ static float my_pointing_divisor_from_slider(uint8_t slider, float reference_div
     uint8_t clamped = slider;
     if (clamped < MY_CONFIG_DIVISOR_UI_MIN) clamped = MY_CONFIG_DIVISOR_UI_MIN;
     if (clamped > MY_CONFIG_DIVISOR_UI_MAX) clamped = MY_CONFIG_DIVISOR_UI_MAX;
-    float legacy_slider = 1.0f + ((float)(clamped - MY_CONFIG_DIVISOR_UI_MIN) * (MY_POINTING_EFFECTIVE_UI_MAX - 1.0f) / (float)(MY_CONFIG_DIVISOR_UI_MAX - MY_CONFIG_DIVISOR_UI_MIN));
-    return (reference_divisor * MY_POINTING_REFERENCE_UI) / legacy_slider;
+    return (reference_divisor * MY_POINTING_REFERENCE_UI) / (float)clamped;
 }
 
 static float my_pointing_get_mode_divisor(my_pointing_mode_t mode) {

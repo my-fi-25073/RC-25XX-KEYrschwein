@@ -326,7 +326,7 @@
                     "label": "LED Effects",
                     "content": [
                         {
-                            "label": "Esc, Scroll Lock LED Effect",
+                            "label": "Esc - Right LED Effect",
                             "type": "dropdown",
                             "content": ["id_custom_led_flags_0", 0, 1],
                             "options": [
@@ -345,7 +345,7 @@
                         },
 
                         {
-                            "label": "Caps Lock LED Effect",
+                            "label": "Caps Lock - Mid LED Effect",
                             "type": "dropdown",
                             "content": ["id_custom_led_flags_1", 0, 2],
                             "options": [
@@ -364,7 +364,7 @@
                         },
 
                         {
-                            "label": "Num Lock LED Effect",
+                            "label": "Num Lock - Left LED Effect",
                             "type": "dropdown",
                             "content": ["id_custom_led_flags_2", 0, 3],
                             "options": [
@@ -387,7 +387,7 @@
                     "label": "LED Indicator Options",
                     "content": [
                         {
-                            "label": "Esc, Scroll Lock LED Indicator",
+                            "label": "Esc - Right LED Indicator",
                             "type": "dropdown",
                             "content": ["id_custom_indicator_0", 0, 4],
                             "options": [
@@ -406,7 +406,7 @@
                             ]
                         },
                         {
-                            "label": "Caps Lock LED Indicator",
+                            "label": "Caps Lock - Mid LED Indicator",
                             "type": "dropdown",
                             "content": ["id_custom_indicator_1", 0, 5],
                             "options": [
@@ -425,7 +425,7 @@
                             ]
                         },
                         {
-                            "label": "Num Lock LED Indicator",
+                            "label": "Num Lock - Left LED Indicator",
                             "type": "dropdown",
                             "content": ["id_custom_indicator_2", 0, 6],
                             "options": [

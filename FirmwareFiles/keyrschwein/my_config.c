@@ -80,10 +80,10 @@ static void my_config_apply_defaults(my_config_t *config) {
         config->layer_default_mode[layer] = 0u;
     }
 
-    // UI slider defaults remapped to the new 1..100 range where 100 ~= previous 45.
-    config->mode_divisor[0] = 78u; // POINTER ~= previous 35
-    config->mode_divisor[1] = 78u; // WHEEL   ~= previous 35
-    config->mode_divisor[2] = 44u; // SNIPING ~= previous 20
+    // UI slider defaults: pointer/wheel baseline is now anchored at 78.
+    config->mode_divisor[0] = 78u; // POINTER
+    config->mode_divisor[1] = 78u; // WHEEL
+    config->mode_divisor[2] = 45u; // SNIPING
 
     config->sensor_flags = 0u;
     config->reserved     = 0u;
