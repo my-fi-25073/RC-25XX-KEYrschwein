@@ -30,11 +30,26 @@ static uint8_t my_pointing_active_layer(void) {
     return (layer < MY_CONFIG_LAYER_COUNT) ? layer : 0u;
 }
 
+static int16_t my_pointing_apply_deadzone(int16_t value) {
+    return (value >= -MY_POINTING_NOISE_THRESHOLD && value <= MY_POINTING_NOISE_THRESHOLD) ? 0 : value;
+}
+
 static float my_pointing_divisor_from_slider(uint8_t slider, float reference_divisor) {
     uint8_t clamped = slider;
     if (clamped < MY_CONFIG_DIVISOR_UI_MIN) clamped = MY_CONFIG_DIVISOR_UI_MIN;
     if (clamped > MY_CONFIG_DIVISOR_UI_MAX) clamped = MY_CONFIG_DIVISOR_UI_MAX;
     return (reference_divisor * MY_POINTING_REFERENCE_UI) / (float)clamped;
+}
+
+static void my_pointing_step_mode_slider(my_pointing_mode_t mode, int8_t step) {
+    uint8_t current = my_config_get_mode_divisor((uint8_t)mode);
+    int16_t next = (int16_t)current + step;
+    if (next < MY_CONFIG_DIVISOR_UI_MIN) next = MY_CONFIG_DIVISOR_UI_MIN;
+    if (next > MY_CONFIG_DIVISOR_UI_MAX) next = MY_CONFIG_DIVISOR_UI_MAX;
+    if ((uint8_t)next != current) {
+        my_config_set_mode_divisor((uint8_t)mode, (uint8_t)next);
+        my_config_save();
+    }
 }
 
 static float my_pointing_get_mode_divisor(my_pointing_mode_t mode) {
@@ -81,6 +96,8 @@ report_mouse_t my_pointing_device_task(report_mouse_t mouse_report)
 
     if (my_config_get_sensor_invert_x()) raw_x = (int16_t)-raw_x;
     if (my_config_get_sensor_invert_y()) raw_y = (int16_t)-raw_y;
+    raw_x = my_pointing_apply_deadzone(raw_x);
+    raw_y = my_pointing_apply_deadzone(raw_y);
 
     my_pointing_mode_t mode = my_pointing_get_effective_mode();
     if (mode != s_runtime.last_mode)
@@ -121,9 +138,10 @@ report_mouse_t my_pointing_device_task(report_mouse_t mouse_report)
             s_scroll_accumulated_v -= (float)mouse_report.v;
         }
 
-        if (my_config_get_wheel_natural_scroll())
-        {
+        if (my_config_get_wheel_natural_scroll_x()) {
             mouse_report.h = (int16_t)-mouse_report.h;
+        }
+        if (my_config_get_wheel_natural_scroll_y()) {
             mouse_report.v = (int16_t)-mouse_report.v;
         }
 
@@ -193,23 +211,13 @@ bool process_my_pointing_keycodes(uint16_t keycode, bool pressed)
         case DPI_UP:
             if (pressed)
             {
-                my_pointing_mode_t mode = my_pointing_get_effective_mode();
-                uint8_t divisor_ui = my_config_get_mode_divisor((uint8_t)mode);
-                uint16_t next = (uint16_t)divisor_ui + MY_CONFIG_DIVISOR_UI_STEP;
-                if (next > MY_CONFIG_DIVISOR_UI_MAX) next = MY_CONFIG_DIVISOR_UI_MAX;
-                my_config_set_mode_divisor((uint8_t)mode, (uint8_t)next);
-                my_config_save();
+                my_pointing_step_mode_slider(my_pointing_get_effective_mode(), (int8_t)MY_CONFIG_DIVISOR_UI_STEP);
             }
             return false;
         case DPI_DN:
             if (pressed)
             {
-                my_pointing_mode_t mode = my_pointing_get_effective_mode();
-                uint8_t divisor_ui = my_config_get_mode_divisor((uint8_t)mode);
-                int16_t next = (int16_t)divisor_ui - (int16_t)MY_CONFIG_DIVISOR_UI_STEP;
-                if (next < MY_CONFIG_DIVISOR_UI_MIN) next = MY_CONFIG_DIVISOR_UI_MIN;
-                my_config_set_mode_divisor((uint8_t)mode, (uint8_t)next);
-                my_config_save();
+                my_pointing_step_mode_slider(my_pointing_get_effective_mode(), -(int8_t)MY_CONFIG_DIVISOR_UI_STEP);
             }
             return false;
         case CON_SCX:

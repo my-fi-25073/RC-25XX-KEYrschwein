@@ -532,9 +532,14 @@
                             "content": ["id_custom_sensor_invert_y", 0, 15]
                         },
                         {
-                            "label": "Natural Scroll",
+                            "label": "Natural Scroll X",
                             "type": "toggle",
-                            "content": ["id_custom_wheel_natural_scroll", 0, 16]
+                            "content": ["id_custom_wheel_natural_scroll_x", 0, 16]
+                        },
+                        {
+                            "label": "Natural Scroll Y",
+                            "type": "toggle",
+                            "content": ["id_custom_wheel_natural_scroll_y", 0, 17]
                         }
                     ]
                 }

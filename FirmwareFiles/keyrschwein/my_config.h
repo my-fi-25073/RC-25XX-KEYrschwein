@@ -31,7 +31,8 @@ typedef enum {
 enum my_config_sensor_flags {
     MY_CONFIG_SENSOR_INVERT_X = 1u << 0,
     MY_CONFIG_SENSOR_INVERT_Y = 1u << 1,
-    MY_CONFIG_WHEEL_NATURAL_SCROLL = 1u << 2,
+    MY_CONFIG_WHEEL_NATURAL_SCROLL_X = 1u << 2,
+    MY_CONFIG_WHEEL_NATURAL_SCROLL_Y = 1u << 3,
 };
 
 typedef struct __attribute__((packed)) {
@@ -70,7 +71,8 @@ enum custom_value_id {
     // VIA 커스텀 값: 센서 축 반전
     id_custom_sensor_invert_x = 14,
     id_custom_sensor_invert_y = 15,
-    id_custom_wheel_natural_scroll = 16,
+    id_custom_wheel_natural_scroll_x = 16,
+    id_custom_wheel_natural_scroll_y = 17,
 };
 #endif
 
@@ -92,5 +94,7 @@ bool my_config_get_sensor_invert_x(void);
 bool my_config_get_sensor_invert_y(void);
 void my_config_set_sensor_invert_x(bool enabled);
 void my_config_set_sensor_invert_y(bool enabled);
-bool my_config_get_wheel_natural_scroll(void);
-void my_config_set_wheel_natural_scroll(bool enabled);
+bool my_config_get_wheel_natural_scroll_x(void);
+bool my_config_get_wheel_natural_scroll_y(void);
+void my_config_set_wheel_natural_scroll_x(bool enabled);
+void my_config_set_wheel_natural_scroll_y(bool enabled);
