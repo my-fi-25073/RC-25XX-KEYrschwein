@@ -32,7 +32,7 @@
 
 
 /* Optional. */
-#define PMW33XX_CPI 800             // The CPI range is 100-12000, in increments of 100.
+#define PMW33XX_CPI 1600            // The CPI range is 100-12000, in increments of 100.
 #define PMW33XX_CLOCK_SPEED 2000000 // Sets the clock speed that the sensor runs at. Defaults to 2000000
 #define MOUSE_EXTENDED_REPORT       // Use -32767 to 32767, instead of just -127 to 127.
 #define WHEEL_EXTENDED_REPORT       // Use -32767 to 32767, instead of just -127 to 127.
@@ -40,5 +40,5 @@
 #define USB_POLLING_INTERVAL_MS 1
 
 #define PMW33XX_SPI_DIVISOR 64
-#define POINTING_DEVICE_TASK_THROTTLE_MS 2
+#define POINTING_DEVICE_TASK_THROTTLE_MS 1
 #define POINTING_DEVICE_INVERT_Y
