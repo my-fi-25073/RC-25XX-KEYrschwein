@@ -1,27 +1,21 @@
-# 900than9
+# RC-25XX-KEYrschwein firmware
 
-![900than9](imgur.com image replace me!)
+[VIA · Keyrschwein](via.json) · [Default keymap](keymaps/default/keymap.c)
 
-*A short description of the keyboard/project*
+Only the RC-2XXA board needs flashing. It also scans the LEAF20 function keys.
 
-* Keyboard Maintainer: [my-fi](https://github.com/my-fi)
-* Hardware Supported: *The PCBs, controllers supported*
-* Hardware Availability: *Links to where you can find this hardware*
+## Trackball
 
-Make example for this keyboard (after setting up your build environment):
+- **Hold Wheel** — scroll while held
+- **Hold Snipe** — slow the pointer for precise movement
+- **Set Pointer** — return to pointer mode
 
-    make 900than9:default
+VIA’s **Trackball** menu sets the mode for each layer. Horizontal and vertical scrolling have independent direction settings.
 
-Flashing example for this keyboard:
+## QMK
 
-    make 900than9:default:flash
+`qmk_firmware/keyboards/myfi/keyrschwein/`
 
-See the [build environment setup](https://docs.qmk.fm/#/getting_started_build_tools) and the [make instructions](https://docs.qmk.fm/#/getting_started_make_guide) for more information. Brand new to QMK? Start with our [Complete Newbs Guide](https://docs.qmk.fm/#/newbs).
-
-## Bootloader
-
-Enter the bootloader in 3 ways:
-
-* **Bootmagic reset**: Hold down the key at (0,0) in the matrix (usually the top left key or Escape) and plug in the keyboard
-* **Physical reset button**: Briefly press the button on the back of the PCB - some may have pads you must short instead
-* **Keycode in layout**: Press the key mapped to `QK_BOOT` if it is available
+```sh
+qmk compile -kb myfi/keyrschwein -km default
+```
