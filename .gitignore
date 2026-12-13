@@ -1,45 +1,42 @@
-# For PCBs designed using KiCad: https://www.kicad.org/
-# Format documentation: https://kicad.org/help/file-formats/
-
-# Temporary files
-*.000
+# Local OS and editor files
+.DS_Store
+._*
+Thumbs.db
+*~
+*.tmp
 *.bak
 *.bck
-*.kicad_pcb-bak
-*.kicad_sch-bak
-*-backups
-*-cache*
+
+# KiCad local settings, caches and recovery files
+*.kicad_prl
+fp-info-cache
+.history/
+*-backups/
+*.000
 *-bak
-*-bak*
-*~
-~*
-_autosave-*
-\#auto_saved_files\#
-*.tmp
 *-save.pro
 *-save.kicad_pcb
-fp-info-cache
+_autosave-*
+\#auto_saved_files\#
 ~*.lck
-\#auto_saved_files#
 
-# Netlist files (exported from Eeschema)
+# KiCad exports and fabrication tools
 *.net
-
-# Autorouter files (exported from Pcbnew)
 *.dsn
 *.ses
+netlist.ipc
+keyautoplace.log
+fabrication-toolkit-options.json
+production/
 
-# Exported BOM files
-*.xml
-*.csv
+# Build intermediates and Python caches
+.build/
+*.o
+*.d
+*.elf
+*.map
+__pycache__/
+*.pyc
 
-# Archived Backups (KiCad 6.0)
-**/*-backups/*.zip
-
-# Local project settings
-*.kicad_prl
-**/keyautoplace.log
-KiCadFiles/RC-2XXA/production
-KiCadFiles/RC-2XXA/fabrication-toolkit-options.json
-KiCadFiles/GRAPPA-LEAF20/production
-KiCadFiles/GRAPPA-LEAF20/fabrication-toolkit-options.json
+# Local development notes
+/docs/plan/
