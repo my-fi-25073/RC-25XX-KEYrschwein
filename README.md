@@ -13,6 +13,10 @@ A PMW3360 trackball, a numpad and two rows of function keys. The default keymap 
 
 **LEAF20 cables** — Pin order is reversed between the two PCBs on both J4 (8 pins) and J5 (7 pins).
 
+## 3D models
+
+Trackball holder and covers: [MF-Trackball](https://github.com/my-fi-25073/MF-Trackball)
+
 ## Licenses
 
 - Original hardware designs by MYFI — [MIT](LICENSE)
