@@ -1,6 +1,6 @@
 (export (version "E")
   (design
-    (source "/Users/master/repo/kbd/KEYrschwein/KiCadFiles/RC-2XXA/RC-2XXA.kicad_sch")
+    (source "RC-2XXA.kicad_sch")
     (date "2026-02-10T23:51:57+0900")
     (tool "Eeschema 9.0.7")
     (sheet (number "1") (name "/") (tstamps "/")
@@ -4661,7 +4661,7 @@
     (library (logical "MCU_ST_STM32F0")
       (uri "/opt/homebrew/bin/SharedSupport/symbols//MCU_ST_STM32F0.kicad_sym"))
     (library (logical "PCM_marbastlib-mx")
-      (uri "/Users/master/Documents/KiCad/9.0/3rdparty//symbols/com_github_ebastler_marbastlib/marbastlib-mx.kicad_sym"))
+      (uri "marbastlib-mx.kicad_sym"))
     (library (logical "Power_Protection")
       (uri "/opt/homebrew/bin/SharedSupport/symbols//Power_Protection.kicad_sym"))
     (library (logical "Regulator_Linear")
